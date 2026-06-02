@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayan | Unified Engineering Suite</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+        
+        :root { 
+            --kayan-orange: #f37021; 
+            --kayan-dark: #1e293b; 
+            --kayan-bg: #f1f5f9; 
+        }
+
+        body { margin: 0; font-family: 'Tajawal', sans-serif; background: var(--kayan-bg); overflow: hidden; }
+        * { box-sizing: border-box; }
+
+        /* --- Dynamic Welcome Scene --- */
+        #welcome-scene {
+            position: fixed; inset: 0; z-index: 9999;
+            background: radial-gradient(circle at center, #334155 0%, #0f172a 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .arabesque-bg {
+            position: absolute; inset: 0; opacity: 0.05; pointer-events: none;
+            background-image: radial-gradient(var(--kayan-orange) 1px, transparent 1px);
+            background-size: 40px 40px; animation: panBg 30s linear infinite;
+        }
+        @keyframes panBg { from { background-position: 0 0; } to { background-position: 1000px 1000px; } }
+        
+        .welcome-content { z-index: 2; text-align: center; }
+        .welcome-logo { font-size: 5rem; font-weight: 900; color: var(--kayan-orange); letter-spacing: 5px; margin: 0; line-height: 1; }
+        .welcome-sub { font-size: 1.2rem; font-weight: 700; color: #94a3b8; margin-top: 10px; letter-spacing: 1px; }
+        .loading-bar-container { width: 300px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 40px auto 0; overflow: hidden; }
+        .loading-bar { height: 100%; width: 0%; background: var(--kayan-orange); animation: loadBar 1.5s ease-in-out forwards; }
+        @keyframes loadBar { 0% { width: 0%; } 100% { width: 100%; } }
+
+        /* --- Home Dashboard --- */
+        #dash-view { height: 100vh; overflow-y: auto; display: none; }
+        .dash-header { background: white; padding: 30px 50px; border-bottom: 5px solid var(--kayan-dark); display: flex; justify-content: space-between; align-items: center; position: relative; }
+        .dash-header::before { content: ""; position: absolute; top: 0; right: 0; width: 100%; height: 8px; background: var(--kayan-orange); }
+        .dash-title h1 { margin: 0; font-size: 28px; color: var(--kayan-dark); font-weight: 900; }
+        .dash-title p { margin: 5px 0 0; font-size: 13px; color: var(--kayan-orange); font-weight: 700; }
+        .office-tag { background: #e2e8f0; color: var(--kayan-dark); padding: 8px 15px; border-radius: 8px; font-weight: 900; font-size: 12px; }
+
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; padding: 50px; max-width: 1400px; margin: 0 auto; }
+        .app-card { 
+            background: white; border-radius: 16px; padding: 40px 30px; text-align: center; 
+            cursor: pointer; border-bottom: 5px solid var(--kayan-orange);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); transition: all 0.3s ease;
+        }
+        .app-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .app-icon { font-size: 40px; margin-bottom: 20px; display: inline-block; padding: 20px; background: #fff7ed; border-radius: 50%; color: var(--kayan-orange); }
+        .app-card h2 { margin: 0 0 10px; color: var(--kayan-dark); font-weight: 900; font-size: 22px; }
+        .app-card p { margin: 0; color: #64748b; font-size: 13px; font-weight: 700; line-height: 1.6; }
+
+        /* --- Iframe Viewer --- */
+        #app-viewer { position: fixed; inset: 0; z-index: 1000; background: var(--kayan-bg); display: none; }
+        .back-btn { 
+            position: fixed; bottom: 30px; right: 30px; background: var(--kayan-dark); color: white; 
+            padding: 15px 25px; border-radius: 30px; z-index: 2000; cursor: pointer; 
+            font-weight: 900; font-size: 14px; border: 2px solid rgba(255,255,255,0.1); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); transition: 0.3s; font-family: 'Tajawal', sans-serif;
+        }
+        .back-btn:hover { background: var(--kayan-orange); transform: scale(1.05); }
+        iframe { width: 100%; height: 100%; border: none; background: white; }
+
+        @media print { .back-btn { display: none !important; } }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-scene">
+        <div class="arabesque-bg"></div>
+        <div class="welcome-content">
+            <h1 class="welcome-logo">كيان</h1>
+            <div class="welcome-sub">KAYAN OMNI-SUITE</div>
+            <div class="loading-bar-container"><div class="loading-bar"></div></div>
+        </div>
+    </div>
+
+    <div id="dash-view">
+        <header class="dash-header">
+            <div class="dash-title">
+                <h1>نظام كيان الموحد للإدارة الهندسية</h1>
+                <p>الواجهة الرئيسية | Master Dashboard</p>
+            </div>
+            <div class="office-tag">Dubai Silicon Oasis - HQ</div>
+        </header>
+
+        <div class="grid-container">
+            <div class="app-card" onclick="openApp('app-inspection')">
+                <div class="app-icon">📋</div>
+                <h2>تقارير المعاينة الذكية</h2>
+                <p>نظام إنشاء وأرشفة تقارير معاينة الموقع وتوثيق التوصيات والصور الفوتوغرافية.</p>
+            </div>
+            
+            <div class="app-card" onclick="openApp('app-boq')">
+                <div class="app-icon">📊</div>
+                <h2>المستخلصات المالية</h2>
+                <p>نظام الإدارة المالية، حساب الدفعات، ونسب الإنجاز الإنشائي (BOQ).</p>
+            </div>
+            
+            <div class="app-card" onclick="openApp('app-overtime')">
+                <div class="app-icon">⏱️</div>
+                <h2>مطالبات الساعات الإضافية</h2>
+                <p>توثيق وحساب تكاليف الساعات الإضافية للطواقم الهندسية بالموقع.</p>
+            </div>
+            
+            <div class="app-card" onclick="openApp('app-tracker')">
+                <div class="app-icon">🏗️</div>
+                <h2>متتبع حالة المشاريع</h2>
+                <p>لوحة تحكم إشرافية لمراقبة تقدم الأعمال وإصدار إشعارات التأخير الرسمية.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-viewer">
+        <button class="back-btn" onclick="closeApp()">⬅ العودة للوحة الرئيسية</button>
+        <iframe id="app-frame"></iframe>
+    </div>
+
+    <textarea id="app-inspection" style="display:none;">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayan | نظام التقارير الذكي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+        :root { --kayan-orange: #f37021; --kayan-grey-dark: #334155; --kayan-grey-light: #94a3b8; --kayan-dark: #0f172a; --bg-body: #f1f5f9; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: 'Tajawal', sans-serif; margin: 0; background: var(--bg-body); display: flex; color: #1e293b; font-size: 11.5px; }
+        
+        .sidebar { width: 280px; background: var(--kayan-dark); height: 100vh; position: fixed; right: 0; top: 0; padding: 20px; color: white; overflow-y: auto; z-index: 1001; transition: 0.3s; }
+        html[lang="en"] .sidebar { right: auto; left: 0; }
+        .sidebar h3 { color: var(--kayan-orange); font-size: 16px; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-top: 0; }
+        .proj-item { background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .proj-item.active { border-right: 4px solid var(--kayan-orange); background: rgba(255,255,255,0.1); }
+
+        .main-wrapper { margin-right: 280px; width: calc(100% - 280px); display: flex; justify-content: center; padding: 20px; min-height: 100vh; transition: 0.3s; }
+        html[lang="en"] .main-wrapper { margin-right: 0; margin-left: 280px; }
+        
+        .page { width: 210mm; min-height: 297mm; background: white; padding: 0; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.05); overflow: hidden; }
+        .page::before { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: linear-gradient(115deg, rgba(243, 112, 33, 0.04) 0%, rgba(243, 112, 33, 0.04) 30%, transparent 30%), linear-gradient(250deg, rgba(51, 65, 85, 0.03) 0%, rgba(51, 65, 85, 0.03) 40%, transparent 40%); z-index: 0; pointer-events: none; }
+        .header-modern, .content, .footer-modern { position: relative; z-index: 1; }
+
+        .header-modern { background: white; padding: 35px 45px; color: var(--kayan-grey-dark); display: flex; justify-content: space-between; align-items: center; position: relative; border-bottom: 5px solid var(--kayan-grey-dark); }
+        .header-modern::before { content: ""; position: absolute; top: 0; right: 0; width: 100%; height: 8px; background: var(--kayan-orange); }
+
+        .logo-area { width: 85px; height: 85px; background: #f8fafc; border: 2px dashed var(--kayan-grey-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; z-index: 1; transition: 0.3s; resize: both; min-width: 60px; min-height: 60px; max-width: 250px; max-height: 250px; }
+        .logo-area img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+
+        .content { padding: 30px 40px; flex-grow: 1; }
+        .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; } 
+        .field { border-bottom: 1.5px solid #e2e8f0; padding: 5px; background: #fafafa; border-radius: 4px; }
+        .field label { font-size: 9px; font-weight: 800; color: var(--kayan-orange); display: block; margin-bottom: 2px; }
+        .field input, .field select { border: none; outline: none; font-size: 11px; width: 100%; background: transparent; font-family: inherit; font-weight: 700; color: #1e293b; }
+
+        .section-header { border-bottom: 2px solid var(--kayan-orange); padding-bottom: 5px; margin: 25px 0 10px; font-weight: 900; font-size: 13px; color: var(--kayan-grey-dark); display: flex; justify-content: space-between; align-items: center; }
+        .obs-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+        .bullet { width: 6px; height: 6px; background: var(--kayan-orange); flex-shrink: 0; transform: rotate(45deg); margin-top: 8px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 10px; font-size: 10px; text-align: inherit; border: 1px solid #edf2f7; color: #64748b; }
+        td { border: 1px solid #f1f5f9; }
+        td input, td select { width: 100%; border: none; padding: 10px; font-family: inherit; font-size: 11px; background: transparent; outline: none; }
+
+        .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 15px; }
+        .photo-card { border: 2px solid transparent; background: linear-gradient(white, white) padding-box, linear-gradient(135deg, var(--kayan-orange), #ffb07c) border-box; border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s ease; }
+        .photo-card:hover { transform: translateY(-3px); }
+        .photo-card img { width: 100%; height: 200px; object-fit: cover; display: block; border-bottom: 1px solid #e2e8f0; }
+        .photo-card input { width: 100%; border: none; text-align: center; padding: 10px; outline: none; font-weight: 700; color: var(--kayan-grey-dark); font-family: inherit; }
+        .del-btn { position: absolute; top: 8px; right: 8px; background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; z-index: 10; font-size: 10px; font-weight: bold; }
+
+        .closing-message { margin-top: 30px; padding: 20px; border-right: 4px solid var(--kayan-orange); background: rgba(248, 250, 252, 0.85); border-radius: 4px; }
+        .closing-message p { margin: 0; line-height: 1.8; color: var(--kayan-grey-dark); }
+        .slogan-box { text-align: center; margin-top: 15px; font-weight: 900; color: var(--kayan-orange); font-size: 14px; }
+
+        .signature-area { display: flex; justify-content: flex-end; margin-top: 30px; padding: 0 20px; }
+        .sig-box { text-align: center; width: 220px; position: relative; }
+        .sig-line { border-bottom: 2px dashed var(--kayan-grey-light); height: 40px; margin: 10px 0; }
+        .sig-input { border: none; background: transparent; text-align: center; font-family: inherit; font-weight: 900; color: var(--kayan-orange); outline: none; width: 100%; font-size: 12px; }
+        .stamp-btn { margin-top: 5px; background: var(--kayan-grey-light); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 9px; cursor: pointer; font-weight: bold; }
+
+        .footer-modern { padding: 20px 45px; border-top: 4px solid var(--kayan-orange); display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, var(--kayan-dark), #1e293b); color: white; font-size: 10px; }
+        .footer-info { display: flex; flex-direction: column; gap: 4px; color: #cbd5e1; }
+        .footer-info .company-name { font-weight: 900; color: var(--kayan-orange); font-size: 12px; }
+
+        .floating-controls { position: fixed; bottom: 30px; left: 30px; display: flex; gap: 10px; z-index: 2000; }
+        .btn-action { padding: 12px 20px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .lang-switch { position: fixed; bottom: 30px; right: 30px; z-index: 2000; background: white; padding: 10px 20px; border-radius: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; font-weight: 900; border: 2px solid var(--kayan-orange); }
+
+        #toast-msg { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 12px 25px; border-radius: 8px; font-weight: 900; font-size: 13px; z-index: 3000; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        
+        .archive-table { width: 100%; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-collapse: collapse; margin-top: 20px; }
+        .archive-table th { background: var(--kayan-grey-dark); color: white; padding: 15px; font-size: 12px; font-weight: bold; border: none; }
+        .archive-table td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+        .archive-table tr:hover { background: #f8fafc; }
+        .arch-status { padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 10px; }
+
+        @media print {
+            .sidebar, .floating-controls, .no-print, .lang-switch, .del-btn, .stamp-btn { display: none !important; }
+            .main-wrapper { margin: 0 !important; width: 100%; padding: 0; }
+            .page { box-shadow: none; width: 100%; }
+            .footer-modern { position: absolute; bottom: 0; width: 100%; left: 0; }
+            .photo-card { break-inside: avoid; }
+            .logo-area { resize: none; border: none; background: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-msg" class="no-print">تم حفظ التقرير في الأرشيف بنجاح ✓</div>
+    <datalist id="smart-recommendations"></datalist>
+    <div class="lang-switch no-print" onclick="toggleLanguage()">English / عربي</div>
+
+    <div class="sidebar no-print">
+        <button id="btn-archive-full" onclick="toggleArchive(true)" style="width: 100%; background: #3b82f6; color: white; border: none; padding: 10px; border-radius: 5px; font-weight: bold; cursor: pointer; margin-bottom: 20px;">📂 أرشيف التقارير الكامل</button>
+        <h3 id="side-title">سجل التقارير</h3>
+        <div id="project-list"></div>
+        <div style="margin-top: 20px;">
+            <input type="text" id="new-name" placeholder="اسم المشروع الجديد..." style="width: 100%; padding: 10px; border-radius: 5px; margin-bottom: 5px; border: 1px solid #334155; background: #1e293b; color: white;">
+            <button onclick="createNew()" id="btn-create" style="width: 100%; background: var(--kayan-orange); color: white; border: none; padding: 10px; border-radius: 5px; font-weight: bold; cursor: pointer;">+ إنشاء تقرير جديد</button>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="page" id="report-page">
+            <header class="header-modern">
+                <div style="display: flex; align-items: center; gap: 20px; z-index: 1;">
+                    <div class="logo-area" onclick="document.getElementById('logo-up').click()">
+                        <img id="logo-img" src="" style="display:none;">
+                        <span id="logo-hint" class="no-print" style="color: var(--kayan-grey-light); font-weight: bold; font-size: 10px; text-align: center;">إضافة شعار</span>
+                    </div>
+                    <input type="file" id="logo-up" hidden onchange="uploadLogo(this)">
+                    <div>
+                        <h1 style="margin:0; font-size: 38px; color: var(--kayan-grey-dark); font-weight: 900; letter-spacing: 1px;">كيان </h1>
+                        <h2 style="margin:0; font-size: 10px; color: var(--kayan-orange); font-weight: 200;">الإبداع</h2>
+                        <p id="brand-sub" style="margin:0; font-size: 11px; font-weight: 700; color: var(--kayan-orange); border-top: 1px solid #eee; padding-top: 2px;">للاستشارات الهندسية</p>
+                    </div>
+                </div>
+                <div style="text-align: left; z-index: 1;">
+                    <div style="font-weight: 900; font-size: 18px; color: var(--kayan-grey-dark);" id="doc-title">تقرير معاينة موقع</div>
+                    <span id="ref-id" style="font-size: 11px; font-weight: 900; color: var(--kayan-orange); background: #fff3ed; padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 5px;"></span>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="info-grid">
+                    <div class="field" style="grid-column: span 2;"><label id="l-name">اسم المشروع</label><input type="text" id="p-name" oninput="autoSave()"></div>
+                    <div class="field"><label id="l-loc">الموقع</label><input type="text" id="p-loc" oninput="autoSave()"></div>
+                    <div class="field"><label id="l-eng">المهندس المشرف</label><input type="text" id="p-eng" oninput="autoSave()"></div>
+                    <div class="field"><label id="l-vdate">تاريخ المعاينة</label><input type="date" id="p-vdate" oninput="autoSave()"></div>
+                    <div class="field"><label id="l-type">نوع التقرير</label><input type="text" id="p-type" oninput="autoSave()"></div>
+                    <div class="field"><label id="l-stat">حالة المشروع</label><select id="p-stat" onchange="autoSave()"></select></div>
+                    <div class="field"><label id="l-prog">نسبة الإنجاز (%)</label><input type="number" id="p-prog" oninput="autoSave()"></div>
+                    <div class="field"><label id="l-ddate">التسليم المتوقع</label><input type="date" id="p-ddate" oninput="autoSave(); calcRemaining()"></div>
+                    <div class="field" style="grid-column: span 3; background: rgba(255, 249, 245, 0.8);"><label id="l-rem">الأيام المتبقية / نسبة التأخير</label><input type="text" id="p-rem" readonly></div>
+                </div>
+
+                <div class="section-header"><span id="s-01">01. ملاحظات المعاينة الفنية</span><button id="btn-add-obs" class="no-print" onclick="addObs()" style="background: #e2e8f0; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">+ ملاحظة</button></div>
+                <div id="obs-list"></div>
+
+                <div class="section-header"><span id="s-02">02. التوصيات والمهام</span><button id="btn-add-task" class="no-print" onclick="addTask()" style="background: #e2e8f0; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">+ مهمة</button></div>
+                <table id="task-table">
+                    <thead><tr><th id="th-1">الإجراء التصحيحي / المهمة</th><th id="th-2">الأولوية</th><th id="th-3">المسؤول</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+
+                <div class="section-header"><span id="s-03">03. التوثيق الفوتوغرافي للموقع</span><button id="btn-add-img" class="no-print" onclick="document.getElementById('img-up').click()" style="background: var(--kayan-orange); color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 10px; cursor: pointer;">+ إضافة صور</button><input type="file" id="img-up" multiple accept="image/*" hidden onchange="handleImages(this)"></div>
+                <div class="photo-grid" id="photo-area"></div>
+
+                <div class="closing-message">
+                    <p id="closing-txt"><strong>إلى شركاء النجاح (المالك والمقاول المحترمين)،</strong><br>يسرّ فريق كيان الإبداع أن يضع بين أيديكم هذا التقرير، مؤكدين أن هدفنا المشترك هو الجودة والإتقان. إن ملاحظاتنا الفنية ليست إلا خطوات لضمان سلامة واستدامة استثماركم، وتوصياتنا للمقاول هي دعمٌ لجهوده في تقديم أفضل المعايير الإنشائية. نحن هنا لنعمل يداً واحدة، متجاوزين التحديات لنحتفل قريباً بإنجاز هذا الصرح المعماري المتميز.</p>
+                    <div class="slogan-box">"نبني الرؤية.. لنسكن المستقبل"</div>
+                </div>
+
+                <div class="signature-area">
+                    <div class="sig-box">
+                        <div style="font-weight: 900; color: var(--kayan-grey-dark); font-size: 15px;" id="sig-title">المهندس المشرف</div>
+                        <div class="sig-line"></div>
+                        <input type="text" id="p-sign" class="sig-input" placeholder="الاسم..." oninput="autoSave()">
+                        <button class="stamp-btn no-print" onclick="document.getElementById('stamp-up').click()">إضافة ختم</button>
+                        <input type="file" id="stamp-up" hidden accept="image/*" onchange="uploadStamp(this)">
+                        <img id="stamp-img" src="" style="display:none; position:absolute; top:-10px; right: 60px; width:100px; height:100px; object-fit:contain; opacity:0.85; mix-blend-mode: multiply; pointer-events:none;">
+                    </div>
+                </div>
+            </div>
+
+            <footer class="footer-modern">
+                <div class="footer-info">
+                    <span class="company-name">Kayan Al ebdaa engineering consultants كيان الإبداع للاستشارات الهندسية</span>
+                    <span>Dubai Silicon Oasis, IT Plaza building, office 1003</span>
+                </div>
+                <div style="text-align: left; font-weight: 700; color: #cbd5e1;">
+                    <div style="color: white;">PHONE: +971 50 886 1360</div>
+                    <div style="color: white;">PHONE: +971 50 887 6114</div>
+                    <div style="color: white;">EMAIL: dubai@kayanconsultant.com</div>
+                </div>
+            </footer>
+        </div>
+
+        <div id="archive-view" style="display: none; width: 100%; max-width: 1000px; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: var(--kayan-grey-dark); font-weight: 900; margin: 0; font-size: 24px;" id="arch-title">أرشيف التقارير الكامل</h2>
+                <button id="arch-back" onclick="toggleArchive(false)" class="btn-action" style="background: var(--kayan-grey-dark);">⬅ العودة للتقرير</button>
+            </div>
+            <table class="archive-table">
+                <thead><tr><th id="arch-th1">الرقم المرجعي</th><th id="arch-th2">اسم المشروع</th><th id="arch-th3">تاريخ المعاينة</th><th id="arch-th4">المهندس المشرف</th><th id="arch-th5">الحالة</th><th id="arch-th6" style="text-align: center;">الإجراءات</th></tr></thead>
+                <tbody id="archive-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="floating-controls no-print" id="main-controls">
+        <button id="btn-save" class="btn-action" style="background: #10b981;" onclick="explicitSave();">💾 حفظ التقرير</button>
+        <button id="btn-print" class="btn-action" style="background: var(--kayan-orange);" onclick="window.print()">🖨️ طباعة PDF</button>
+    </div>
+
+    <script>
+        const CORE_RECOMMENDATIONS = [ "معالجة تعشيش الخرسانة باستخدام مواد غير منكمشة (Grout) عالية المقاومة.", "عزل جميع العناصر الخرسانية الملامسة للتربة بطبقتين من البيتومين المطاطي.", "معالجة شروخ اللياسة (التنميل) باستخدام شبك فايبر ومعجون إيبوكسي قبل الدهان.", "التأكد من استواء السطح النهائي للخرسانة (Leveling) باستخدام المروحية الآلية.", "التأكد من جودة ربط حديد التسليح واستخدام البسكويت لضمان التغطية.", "الالتزام بفترة الرش بالماء (Curing) لمدة لا تقل عن 7 أيام للأعضاء الإنشائية.", "إجراء اختبار الضغط (Pressure Test) لمواسير التغذية لمدة 24 ساعة." ];
+        let lang = 'ar';
+        let db = JSON.parse(localStorage.getItem('kayan_master_v22')) || [];
+        let currentIdx = null; let learnedData = JSON.parse(localStorage.getItem('kayan_learned_v1')) || [];
+        const ui = {
+            ar: { side: "سجل التقارير", create: "+ إنشاء تقرير جديد", doc: "تقرير معاينة موقع", l1: "اسم المشروع", l2: "الموقع", l3: "المهندس المشرف", l4: "تاريخ المعاينة", l5: "نوع التقرير", l6: "حالة المشروع", l7: "نسبة الإنجاز (%)", l9: "التسليم المتوقع", l10: "الأيام المتبقية / نسبة التأخير", s1: "01. ملاحظات المعاينة الفنية", s2: "02. التوصيات والمهام", s3: "03. التوثيق الفوتوغرافي للموقع", th1: "الإجراء التصحيحي / المهمة", th2: "الأولوية", th3: "المسؤول", p1: "عالية", p2: "متوسطة", p3: "عادية", o1: "المقاول", o2: "المالك", o3: "الاستشاري", st1: "جاري العمل", st2: "متأخر", st3: "مكتمل", st4: "متوقف", remTxt: "يوم متبقي", delayTxt: "يوم تأخير", obsBtn: "+ ملاحظة", taskBtn: "+ مهمة", imgBtn: "+ إضافة صور", saveBtn: "💾 حفظ التقرير", printBtn: "🖨️ طباعة PDF", imgDesc: "وصف الصورة...", sigTxt: "المهندس المشرف", sigPh: "الاسم...", toast: "تم حفظ التقرير في الأرشيف بنجاح ✓", archBtn: "📂 أرشيف التقارير الكامل", archTitle: "أرشيف التقارير الكامل", archBack: "⬅ العودة للتقرير", archTh1: "الرقم المرجعي", archTh2: "اسم المشروع", archTh3: "تاريخ المعاينة", archTh4: "المهندس المشرف", archTh5: "الحالة", archTh6: "الإجراءات", viewBtn: "👁️ عرض", delBtn: "🗑️ حذف", stampBtn: "إضافة ختم" },
+            en: { side: "Reports History", create: "+ Create New Report", doc: "SITE INSPECTION REPORT", l1: "Project Name", l2: "Location", l3: "Supervising Engineer", l4: "Inspection Date", l5: "Report Type", l6: "Project Status", l7: "Progress (%)", l9: "Expected Delivery", l10: "Remaining Days / Delay", s1: "01. Technical Observations", s2: "02. Recommendations & Tasks", s3: "03. Site Photography", th1: "Corrective Action / Task", th2: "Priority", th3: "Owner", p1: "High", p2: "Medium", p3: "Low", o1: "Contractor", o2: "Owner", o3: "Consultant", st1: "Running", st2: "Delayed", st3: "Done", st4: "Stopped", remTxt: "Days Remaining", delayTxt: "Days Delay", obsBtn: "+ Observation", taskBtn: "+ Task", imgBtn: "+ Add Photos", saveBtn: "💾 Save Report", printBtn: "🖨️ Print PDF", imgDesc: "Photo description...", sigTxt: "Supervising Engineer", sigPh: "Name...", toast: "Report saved to archive successfully ✓", archBtn: "📂 Full Reports Archive", archTitle: "Full Reports Archive", archBack: "⬅ Back to Report", archTh1: "Ref No.", archTh2: "Project Name", archTh3: "Inspection Date", archTh4: "Supervising Engineer", archTh5: "Status", archTh6: "Actions", viewBtn: "👁️ View", delBtn: "🗑️ Delete", stampBtn: "Add Stamp" }
+        };
+
+        function toggleLanguage() { lang = lang === 'ar' ? 'en' : 'ar'; document.getElementById('html-root').lang = lang; document.getElementById('html-root').dir = lang === 'ar' ? 'rtl' : 'ltr'; updateUI(); if(document.getElementById('archive-view').style.display === 'block') renderArchive(); }
+        
+        function updateUI() {
+            const t = ui[lang]; document.getElementById('side-title').innerText = t.side; document.getElementById('btn-create').innerText = t.create; document.getElementById('doc-title').innerText = t.doc; document.getElementById('l-name').innerText = t.l1; document.getElementById('l-loc').innerText = t.l2; document.getElementById('l-eng').innerText = t.l3; document.getElementById('l-vdate').innerText = t.l4; document.getElementById('l-type').innerText = t.l5; document.getElementById('l-stat').innerText = t.l6; document.getElementById('l-prog').innerText = t.l7; document.getElementById('l-ddate').innerText = t.l9; document.getElementById('l-rem').innerText = t.l10; document.getElementById('s-01').innerText = t.s1; document.getElementById('s-02').innerText = t.s2; document.getElementById('s-03').innerText = t.s3; document.getElementById('th-1').innerText = t.th1; document.getElementById('th-2').innerText = t.th2; document.getElementById('th-3').innerText = t.th3; document.getElementById('btn-save').innerText = t.saveBtn; document.getElementById('btn-print').innerText = t.printBtn; document.getElementById('sig-title').innerText = t.sigTxt; document.getElementById('p-sign').placeholder = t.sigPh; document.getElementById('toast-msg').innerText = t.toast; document.getElementById('btn-archive-full').innerText = t.archBtn; document.getElementById('arch-title').innerText = t.archTitle; document.getElementById('arch-back').innerText = t.archBack; document.getElementById('arch-th1').innerText = t.archTh1; document.getElementById('arch-th2').innerText = t.archTh2; document.getElementById('arch-th3').innerText = t.archTh3; document.getElementById('arch-th4').innerText = t.archTh4; document.getElementById('arch-th5').innerText = t.archTh5; document.getElementById('arch-th6').innerText = t.archTh6; document.querySelector('.stamp-btn').innerText = t.stampBtn;
+            const statSelect = document.getElementById('p-stat'); const currentStat = statSelect.value || "Running";
+            statSelect.innerHTML = `<option value="Running" ${currentStat==='Running'?'selected':''}>${t.st1}</option><option value="Delayed" ${currentStat==='Delayed'?'selected':''}>${t.st2}</option><option value="Done" ${currentStat==='Done'?'selected':''}>${t.st3}</option><option value="Stopped" ${currentStat==='Stopped'?'selected':''}>${t.st4}</option>`;
+            updateDatalist(); refreshSidebar(); if(currentIdx !== null) load(currentIdx);
+        }
+
+        function toggleArchive(show) {
+            const isShowing = typeof show === 'boolean' ? show : document.getElementById('archive-view').style.display === 'none';
+            if(isShowing) { renderArchive(); document.getElementById('report-page').style.display = 'none'; document.getElementById('main-controls').style.display = 'none'; document.getElementById('archive-view').style.display = 'block'; } else { document.getElementById('report-page').style.display = 'flex'; document.getElementById('main-controls').style.display = 'flex'; document.getElementById('archive-view').style.display = 'none'; }
+        }
+
+        function renderArchive() {
+            const tbody = document.getElementById('archive-tbody'); tbody.innerHTML = ''; const t = ui[lang];
+            db.forEach((p, i) => {
+                const refNum = `KY-${new Date().getFullYear()}-${String(db.length - i + 1000).padStart(4, '0')}`;
+                let statText = t.st1, statColor = '#e0f2fe', statTextColor = '#0284c7'; 
+                if(p.stat === 'Delayed') { statText = t.st2; statColor = '#fee2e2'; statTextColor = '#dc2626'; }
+                if(p.stat === 'Done') { statText = t.st3; statColor = '#dcfce7'; statTextColor = '#16a34a'; }
+                if(p.stat === 'Stopped') { statText = t.st4; statColor = '#f1f5f9'; statTextColor = '#475569'; }
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td style="color: var(--kayan-orange); font-weight: 900;">${refNum}</td><td style="font-weight: 700; color: var(--kayan-grey-dark);">${p.name || '-'}</td><td>${p.vdate || '-'}</td><td>${p.eng || '-'}</td><td><span class="arch-status" style="background: ${statColor}; color: ${statTextColor};">${statText}</span></td><td style="text-align: center;"><button onclick="loadFromArchive(${i})" style="background: var(--kayan-grey-dark); color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-family: inherit; font-weight: bold; margin: 0 2px;">${t.viewBtn}</button><button onclick="del(${i})" style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-family: inherit; font-weight: bold; margin: 0 2px;">${t.delBtn}</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function loadFromArchive(i) { load(i); toggleArchive(false); }
+
+        function createNew() {
+            try {
+                const inputName = document.getElementById('new-name');
+                const name = inputName.value || "مشروع جديد";
+                db.unshift({ name, loc:'', eng:'Eng. Ahmed', vdate:'', type:'', stat:'Running', prog:'', ddate:'', sign:'', obs:[], tasks:[], photos:[], stamp: '' });
+                saveDB(); load(0); toggleArchive(false); inputName.value = '';
+            } catch(e) { console.error(e); alert('حدث خطأ. الرجاء التأكد من مساحة التخزين.'); }
+        }
+
+        function load(i) {
+            currentIdx = i; const p = db[i];
+            const refNum = `KY-${new Date().getFullYear()}-${String(db.length - i + 1000).padStart(4, '0')}`;
+            document.getElementById('ref-id').innerText = `REF: ${refNum}`;
+            document.getElementById('p-name').value = p.name || ''; document.getElementById('p-loc').value = p.loc || ''; document.getElementById('p-eng').value = p.eng || ''; document.getElementById('p-vdate').value = p.vdate || ''; document.getElementById('p-type').value = p.type || ''; document.getElementById('p-stat').value = p.stat || 'Running'; document.getElementById('p-prog').value = p.prog || ''; document.getElementById('p-ddate').value = p.ddate || ''; document.getElementById('p-sign').value = p.sign || '';
+            if(p.stamp) { document.getElementById('stamp-img').src = p.stamp; document.getElementById('stamp-img').style.display = 'block'; } else { document.getElementById('stamp-img').style.display = 'none'; document.getElementById('stamp-img').src = ''; }
+            document.getElementById('obs-list').innerHTML = ''; (p.obs || []).forEach(v => addObs(v));
+            document.querySelector('#task-table tbody').innerHTML = ''; (p.tasks || []).forEach(t => addTask(t.a, t.p, t.o));
+            document.getElementById('photo-area').innerHTML = ''; (p.photos || []).forEach(img => appendImg(img.src, img.desc));
+            calcRemaining(); refreshSidebar();
+        }
+
+        function autoSave() {
+            if(currentIdx === null) return;
+            const p = db[currentIdx];
+            p.name = document.getElementById('p-name').value; p.loc = document.getElementById('p-loc').value; p.eng = document.getElementById('p-eng').value; p.vdate = document.getElementById('p-vdate').value; p.type = document.getElementById('p-type').value; p.stat = document.getElementById('p-stat').value; p.prog = document.getElementById('p-prog').value; p.ddate = document.getElementById('p-ddate').value; p.sign = document.getElementById('p-sign').value; p.stamp = document.getElementById('stamp-img').src;
+            p.obs = Array.from(document.querySelectorAll('#obs-list input')).map(inp => inp.value);
+            p.tasks = Array.from(document.querySelectorAll('#task-table tbody tr')).map(tr => ({ a: tr.cells[0].querySelector('input').value, p: tr.cells[1].querySelector('select').value, o: tr.cells[2].querySelector('select').value }));
+            p.photos = Array.from(document.querySelectorAll('.photo-card')).map(card => ({ src: card.querySelector('img').src, desc: card.querySelector('input').value }));
+            saveDB(); if(document.getElementById('archive-view').style.display === 'block') renderArchive();
+        }
+
+        function explicitSave() { autoSave(); refreshSidebar(); const toast = document.getElementById('toast-msg'); toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 3000); }
+        function calcRemaining() { const ddate = document.getElementById('p-ddate').value; const resField = document.getElementById('p-rem'); if(!ddate) { resField.value = ""; return; } const diff = Math.ceil((new Date(ddate) - new Date()) / (1000 * 60 * 60 * 24)); resField.value = diff >= 0 ? `${diff} ${ui[lang].remTxt}` : `${Math.abs(diff)} ${ui[lang].delayTxt}`; resField.style.color = diff >= 0 ? "#1e293b" : "red"; }
+        
+        function handleNoteKey(e, el) { if(e.key === 'Enter') { e.preventDefault(); addObs(''); const inputs = document.querySelectorAll('#obs-list input'); inputs[inputs.length-1].focus(); } else if (e.key === 'Backspace' && el.value === '') { e.preventDefault(); if(document.querySelectorAll('#obs-list .obs-item').length > 1) { el.parentElement.remove(); autoSave(); const inputs = document.querySelectorAll('#obs-list input'); inputs[inputs.length-1].focus(); } } }
+        
+        function addObs(val = '') { const div = document.createElement('div'); div.className = 'obs-item'; div.innerHTML = `<div class="bullet"></div><input type="text" list="smart-recommendations" oninput="autoSave()" onkeydown="handleNoteKey(event, this)" style="flex:1; border:none; border-bottom:1px solid #eee; padding:5px; outline:none; font-family:inherit; font-size:11px; background:transparent;" value="${val}">`; document.getElementById('obs-list').appendChild(div); }
+        function addTask(a='', p='Medium', o='Contractor') { const t = ui[lang]; const row = document.querySelector('#task-table tbody').insertRow(); row.innerHTML = `<td><input type="text" list="smart-recommendations" oninput="autoSave()" style="width:100%; border:none; padding:10px; font-family:inherit; font-size:11px; background:transparent;" value="${a}"></td><td><select onchange="autoSave()"><option value="High" ${p==='High'?'selected':''}>${t.p1}</option><option value="Medium" ${p==='Medium'?'selected':''}>${t.p2}</option><option value="Low" ${p==='Low'?'selected':''}>${t.p3}</option></select></td><td><select onchange="autoSave()"><option value="Contractor" ${o==='Contractor'?'selected':''}>${t.o1}</option><option value="Owner" ${o==='Owner'?'selected':''}>${t.o2}</option><option value="Consultant" ${o==='Consultant'?'selected':''}>${t.o3}</option></select></td>`; }
+        function handleImages(input) { Array.from(input.files).forEach(f => { const r = new FileReader(); r.onload = (e) => { appendImg(e.target.result, ''); autoSave(); }; r.readAsDataURL(f); }); input.value = ''; }
+        function appendImg(src, desc) { const card = document.createElement('div'); card.className = 'photo-card'; card.innerHTML = `<button class="del-btn no-print" onclick="this.parentElement.remove(); autoSave()">X</button><img src="${src}"><input type="text" value="${desc}" oninput="autoSave()" placeholder="${ui[lang].imgDesc}">`; document.getElementById('photo-area').appendChild(card); }
+        function uploadStamp(input) { if(!input.files[0]) return; const r = new FileReader(); r.onload = (e) => { document.getElementById('stamp-img').src = e.target.result; document.getElementById('stamp-img').style.display='block'; autoSave(); }; r.readAsDataURL(input.files[0]); input.value = ''; }
+        
+        function saveDB() { 
+            try { localStorage.setItem('kayan_master_v22', JSON.stringify(db)); } 
+            catch (error) { alert("⚠️ تنبيه: مساحة التخزين ممتلئة بسبب كثرة الصور المحفوظة. يرجى حذف بعض التقارير القديمة من الأرشيف لتتمكن من إنشاء تقارير جديدة."); console.error("Local Storage Full: ", error); }
+        }
+        
+        function refreshSidebar() { const list = document.getElementById('project-list'); list.innerHTML = ''; db.forEach((p, i) => { const item = document.createElement('div'); item.className = `proj-item ${currentIdx === i && document.getElementById('archive-view').style.display === 'none' ? 'active' : ''}`; item.innerHTML = `<span onclick="loadFromArchive(${i})" style="flex:1">${p.name}</span> <span onclick="del(${i})" class="no-print">🗑️</span>`; list.appendChild(item); }); }
+        function del(i) { if(confirm("هل أنت متأكد من حذف هذا التقرير؟")) { db.splice(i, 1); saveDB(); if(db.length === 0) location.reload(); else { if (currentIdx === i) currentIdx = null; if(document.getElementById('archive-view').style.display === 'block') { renderArchive(); refreshSidebar(); } else { load(0); } } } }
+        function updateDatalist() { const combined = [...new Set([...CORE_RECOMMENDATIONS, ...learnedData])]; document.getElementById('smart-recommendations').innerHTML = combined.map(rec => `<option value="${rec}">`).join(''); }
+        function uploadLogo(input) { const r = new FileReader(); r.onload = (e) => { document.getElementById('logo-img').src = e.target.result; document.getElementById('logo-img').style.display='block'; document.getElementById('logo-hint').style.display='none'; localStorage.setItem('k_logo', e.target.result); }; r.readAsDataURL(input.files[0]); }
+        
+        window.onload = () => { updateUI(); if(db.length > 0) load(0); const logo = localStorage.getItem('k_logo'); if(logo) { document.getElementById('logo-img').src = logo; document.getElementById('logo-img').style.display='block'; document.getElementById('logo-hint').style.display='none'; } };
+    </script>
+</body>
+</html>
+</textarea>
+
+    <textarea id="app-boq" style="display:none;">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAYAN OMNI-PRO | نظام المستخلصات المالي الموحد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange-main: #f97316; --orange-dark: #ea580c; --orange-light: #fff7ed;
+            --dark-slate: #0f172a; --slate: #1e293b; --bg-grey: #f8fafc;
+            --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--bg-grey); color: var(--slate); display: flex; height: 100vh; overflow: hidden; }
+        #welcome-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #1e293b 0%, #080c14 100%); z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.8s ease; perspective: 1200px; overflow: hidden; }
+        .arabian-pattern { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://www.transparenttextures.com/patterns/arabesque.png'); opacity: 0.15; z-index: 2; pointer-events: none; }
+        .blueprint-grid { position: absolute; width: 200%; height: 200%; background-image: linear-gradient(rgba(249, 115, 22, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(249, 115, 22, 0.05) 1px, transparent 1px); background-size: 50px 50px; transform: rotateX(65deg) translateY(-20%); animation: gridFlow 40s linear infinite; z-index: 1; }
+        @keyframes gridFlow { from { background-position: 0 0; } to { background-position: 0 1000px; } }
+        .parallax-container { position: relative; z-index: 10; text-align: center; transform-style: preserve-3d; transition: transform 0.15s ease-out; }
+        .welcome-logo { font-size: 7rem; font-weight: 900; color: var(--orange-main); letter-spacing: 15px; transform: translateZ(80px); }
+        .auth-card { background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px; border-radius: 30px; width: 420px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5); transform: translateZ(30px); opacity: 0; transition: 1s ease 0.5s; }
+        #welcome-screen.ready .auth-card { opacity: 1; transform: translateZ(30px) translateY(0); }
+        .loader { width: 100%; height: 3px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 25px; overflow: hidden; }
+        .loader-bar { width: 0%; height: 100%; background: var(--orange-main); transition: width 2s ease-in-out; }
+        .sidebar { width: 280px; background: var(--dark-slate); color: white; padding: 20px; border-left: 4px solid var(--orange-main); display: flex; flex-direction: column; z-index: 100; }
+        .main-content { flex: 1; overflow-y: auto; padding: 25px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 20px; }
+        .stat-box { background: white; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; }
+        .stat-box span { font-size: 0.65rem; color: #64748b; font-weight: 800; display: block; margin-bottom: 5px; }
+        .stat-box b { font-size: 0.85rem; color: var(--dark-slate); }
+        .stat-box.highlight { background: var(--orange-main); color: white; border: none; }
+        .stat-box.highlight b, .stat-box.highlight span { color: white; }
+        .card { background: white; border-radius: 15px; padding: 20px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+        .section-title { font-weight: 900; color: var(--dark-slate); border-right: 4px solid var(--orange-main); padding-right: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .input-group { margin-bottom: 15px; text-align: right; }
+        label { font-size: 0.75rem; font-weight: 800; color: #475569; display: block; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 0.85rem; outline: none; }
+        input:focus { border-color: var(--orange-main); background: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #f8fafc; padding: 12px; font-size: 0.7rem; color: #64748b; border-bottom: 2px solid #edf2f7; text-align: center; }
+        td { padding: 8px; border-bottom: 1px solid #f1f5f9; text-align: center; font-size: 0.85rem; }
+        .btn { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; transition: 0.3s; padding: 10px 15px; }
+        .btn-main { background: var(--orange-main); color: white; }
+        .btn-main:hover { background: var(--orange-dark); transform: translateY(-2px); }
+        .btn-export { background: #0ea5e9; color: white; margin-top: 10px; font-size: 0.7rem; }
+        .project-item { padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.05); margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; font-size: 0.8rem; transition: 0.3s; }
+        .project-item:hover { background: rgba(255,255,255,0.1); }
+        .project-item.active { background: var(--orange-main); font-weight: 900; }
+        .del-btn { color: #fca5a5; font-weight: bold; padding: 0 5px; }
+        #official-payslip-template { background: white; width: 210mm; min-height: 297mm; padding: 20mm; display: none; position: absolute; top: 0; left: 0; z-index: -1; }
+        .slip-header { border-bottom: 3px solid var(--dark-slate); padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .bilingual-header { text-align: right; }
+        .bilingual-header h1 { font-size: 1.8rem; font-weight: 900; }
+        .bilingual-header h2 { font-size: 1.2rem; color: var(--orange-main); }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; }
+        .info-row { border-bottom: 1px dashed #ddd; padding: 6px 0; display: flex; justify-content: space-between; font-size: 0.85rem; }
+        .slip-section-title { background: #f1f5f9; padding: 8px 15px; font-weight: 900; border-right: 5px solid var(--orange-main); margin-bottom: 15px; font-size: 0.95rem; }
+        .financial-table { width: 100%; border-collapse: collapse; border: 2px solid var(--dark-slate); margin-bottom: 25px; }
+        .financial-table th { background: var(--dark-slate); color: white; padding: 10px; border: 1px solid #334155; text-align: center; font-size: 0.85rem; }
+        .financial-table td { padding: 12px; border: 1px solid #e2e8f0; font-weight: 700; text-align: center; }
+        .net-payable-row { background: #fff7ed; font-size: 1.2rem !important; border-top: 2px solid var(--orange-main) !important; }
+        .status-items-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px; }
+        .status-box { border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; text-align: center; }
+        .status-box span { font-size: 0.7rem; color: #64748b; font-weight: 800; display: block; margin-bottom: 5px; }
+        .status-box b { font-size: 1rem; }
+        .consultant-zone { display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; margin-top: 30px; }
+        .stamp-area { border: 2px dashed #cbd5e1; border-radius: 50%; width: 150px; height: 150px; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: #cbd5e1; font-size: 0.65rem; text-align: center; }
+        @media print { .sidebar, #welcome-screen, .main-content, .btn, .del-btn { display: none !important; } #official-payslip-template { display: block !important; position: static; z-index: 999; } body { background: white; overflow: visible; } }
+    </style>
+</head>
+<body class="theme-kayan">
+    <script id="embedded-data" type="application/json">[]</script>
+    <div id="welcome-screen">
+        <div class="blueprint-grid"></div><div class="arabian-pattern"></div>
+        <div class="parallax-container" id="p-box">
+            <div class="welcome-logo">KAYAN</div>
+            <div class="auth-card"><div class="loader"><div class="loader-bar" id="l-bar"></div></div><button class="btn btn-main" onclick="enterSystem()" style="width:100%; height:55px; font-size: 1.1rem;">دخول المحرك البرتقالي</button></div>
+        </div>
+    </div>
+    <div class="sidebar">
+        <div style="text-align:center; margin-bottom:30px;"><h1 style="color:var(--orange-main); font-weight:900; font-size: 2.2rem;">KAYAN</h1><p style="font-size:0.5rem; letter-spacing:3px; opacity: 0.8;">ORANGE ENGINE</p></div>
+        <button class="btn btn-main" onclick="addNewProject()" style="margin-bottom:10px; width: 100%;">+ مشروع مالي جديد</button>
+        <button class="btn btn-export" onclick="exportDataToNewFile()" style="width: 100%;">💾 حفظ الملف للنقل لجهاز آخر</button>
+        <div id="project-list" style="flex:1; overflow-y:auto; margin-top: 20px;"></div>
+        <p style="font-size: 0.6rem; text-align: center; opacity: 0.5; margin-top: 10px;">V 8.7 - PORTABLE STORAGE ACTIVE</p>
+    </div>
+    <div class="main-content">
+        <div class="stats-grid">
+            <div class="stat-box"><span>إجمالي المنجز</span><b id="stat-gross">0.00</b></div><div class="stat-box"><span>دعم المالك المتبقي</span><b id="stat-owner-remain">0.00</b></div><div class="stat-box"><span>دعم البرامج المتبقي</span><b id="stat-program-remain">0.00</b></div><div class="stat-box"><span>خصم المقدم</span><b id="stat-recovered" style="color:var(--danger)">0.00</b></div><div class="stat-box highlight"><span>صافي المستحق (+5%)</span><b id="stat-net">0.00</b></div><div class="stat-box"><span>حالة الاسترداد</span><b id="adv-counter">0 من 10</b></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+            <div class="card"><div class="section-title">🏢 بيانات التعاقد والمقاول</div><div class="input-group"><label>اسم شركة المقاولات</label><input type="text" id="c_name" placeholder="أدخل اسم الشركة..." oninput="updateProj()"></div><div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><div class="input-group"><label>السجل التجاري (CR)</label><input type="text" id="c_cr" oninput="updateProj()"></div><div class="input-group"><label>رقم TRN الضريبي</label><input type="text" id="c_trn" oninput="updateProj()"></div></div></div>
+            <div class="card"><div class="section-title">📍 تفاصيل العميل والموقع</div><div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><div class="input-group"><label>اسم العميل / المالك</label><input type="text" id="o_name" oninput="updateProj()"></div><div class="input-group"><label>رقم المشروع</label><input type="text" id="o_id" oninput="updateProj()"></div></div><div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><div class="input-group"><label>الإمارة</label><select id="o_loc" onchange="updateProj()"><option>دبي</option><option>أبوظبي</option><option>الشارقة</option><option>عجمان</option><option>رأس الخيمة</option><option>الفجيرة</option><option>أم القيوين</option></select></div><div class="input-group"><label>نوع العقار</label><select id="o_type" onchange="updateProj()"><option>فيلا سكنية</option><option>بناية</option><option>تجاري</option><option>صناعي</option></select></div></div></div>
+        </div>
+        <div class="card">
+            <div class="section-title">💰 ميزانيات الدعم والتمويل (Support Funds) <button class="btn btn-main" onclick="window.print()">طباعة المستخلص الرسمي 📄</button></div>
+            <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:15px;"><div class="input-group"><label>إجمالي ميزانية "دعم المالك" (Owner Side Budget)</label><input type="number" id="owner_side_budget" placeholder="0.00" oninput="updateProj()"></div><div class="input-group"><label>إجمالي ميزانية "برامج الدعم" (Support Programs Budget)</label><input type="number" id="program_support_budget" placeholder="0.00" oninput="updateProj()"></div></div>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;"><div class="input-group"><label>قيمة العقد (صافي)</label><input type="number" id="f_val" oninput="updateProj()"></div><div class="input-group"><label>قيمة الدفعة المقدمة (Advance)</label><input type="number" id="adv_val" placeholder="0.00" oninput="updateProj()"></div><div class="input-group"><label>رقم المستخلص الحالي (للخصم)</label><input type="number" id="pay_seq" value="1" oninput="updateProj()"></div></div>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;"><div class="input-group"><label>تاريخ المستخلص</label><input type="date" id="doc_date" oninput="updateProj()"></div><div class="input-group"><label>رقم الدفعة النصي</label><input type="text" id="pay_num_display" placeholder="Interim Payment #05" oninput="updateProj()"></div><div class="input-group"><label>عدد الطوابق</label><input type="text" id="floors" placeholder="G+1+R" oninput="updateProj()"></div></div>
+        </div>
+        <div class="card"><div class="section-title">🏗️ البنود الإنشائية والمقايسة</div><table><thead><tr><th>#</th><th style="text-align:right">البند الإنشائي</th><th>الوزن%</th><th>السابق%</th><th>الحالي%</th><th style="text-align:left">قيمة الفترة (AED)</th></tr></thead><tbody id="boq-body"></tbody></table></div>
+        <div class="card"><div class="section-title">⚠️ الخصومات المباشرة <button class="btn btn-main" onclick="addDeduction()">+ إضافة خصم</button></div><table><thead><tr><th>سبب الخصم</th><th>المبلغ (AED)</th><th>إجراء</th></tr></thead><tbody id="deduction-body"></tbody></table></div>
+        <div class="card"><div class="section-title">💵 سجل الدفعات النقدية (المستلمة سابقاً) <button class="btn btn-main" onclick="addPayment()">+ إضافة دفعة</button></div><table><thead><tr><th>بيان الدفعة</th><th>تاريخ الاستلام</th><th>المبلغ (AED)</th><th>إجراء</th></tr></thead><tbody id="pay-body"></tbody></table></div>
+    </div>
+    <div id="official-payslip-template">
+        <div class="slip-header"><div class="bilingual-header"><h1>Payment Approval Slip</h1><h2>إشعار اعتماد صرف الدفعة</h2></div><div style="text-align: left;"><p style="font-weight:900; font-size:0.8rem;">Date / التاريخ</p><p id="slip_date">April 16, 2026</p></div></div>
+        <div class="slip-section-title">Project Information / بيانات المشروع</div><div class="info-grid"><div><div class="info-row"><span>Project Name / اسم المشروع:</span> <strong id="slip_proj_name">---</strong></div><div class="info-row"><span>Contractor / المقاول:</span> <strong id="slip_contractor">---</strong></div></div><div><div class="info-row"><span>Payment No. / رقم الدفعة:</span> <strong id="slip_pay_no">---</strong></div><div class="info-row"><span>Owner / المالك:</span> <strong id="slip_owner">---</strong></div></div></div>
+        <div class="slip-section-title">Financial Summary / الملخص المالي</div><table class="financial-table"><thead><tr><th style="text-align:right">Description / البيان</th><th style="text-align:left">Amount / المبلغ (AED)</th></tr></thead><tbody id="slip-financial-tbody"></tbody></table>
+        <div id="funding-logic-box" style="margin-bottom:25px; border:1px solid #e2e8f0; padding:15px; background:#fafafa;"><p style="font-weight:900; font-size:0.85rem; margin-bottom:10px; border-bottom:1px solid #ddd;">Funding Deduction Logic / آلية خصم ميزانيات الدعم:</p><div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-size:0.8rem;"><div>خصم من "دعم المالك": <b id="slip_f_owner">0.00</b></div><div>خصم من "برامج الدعم": <b id="slip_f_program">0.00</b></div><div>متبقي في ميزانية المالك: <b id="slip_r_owner">0.00</b></div><div>متبقي في ميزانية البرامج: <b id="slip_r_program">0.00</b></div></div></div>
+        <div class="slip-section-title">Status of Key Items / حالة البنود الرئيسية</div><div class="status-items-grid"><div class="status-box"><span>Plastering Works / أعمال البلاستر</span><b id="slip_plaster_stat">0% Completed</b></div><div class="status-box"><span>Advance Recovery / استرداد المقدم</span><b id="slip_adv_counter">قسط 0 من 10</b></div><div class="status-box"><span>Site Inspections / معاينة الموقع</span><b>Approved / معتمد</b></div></div>
+        <div class="slip-section-title">Consultant Review & Stamp / مراجعة الاستشاري والختم</div><div class="consultant-zone"><div><div style="font-weight:800; margin-bottom:10px;">Status / الحالة:</div><div style="font-size:0.9rem; line-height:1.8;">☐ APPROVED / معتمد <br>☐ REVISED / مراجعة <br>☐ REJECTED / مرفوض</div><div style="margin-top:20px; border-bottom:1px solid #ccc; width:100%; height:40px;">Notes / ملاحظات:</div><div style="margin-top:40px;">Signature / التوقيع: ______________________</div></div><div style="text-align:center;"><div class="stamp-area">CONSULTANT STAMP<br>ختم الاستشاري</div><p style="margin-top:10px; font-size:0.7rem;">Official Verification</p></div></div>
+    </div>
+    <script>
+        const pBox = document.getElementById('p-box'); window.addEventListener('mousemove', (e) => { const x = (window.innerWidth / 2 - e.pageX) / 25; const y = (window.innerHeight / 2 - e.pageY) / 25; if(pBox) pBox.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`; });
+        function enterSystem() { const ws = document.getElementById('welcome-screen'); ws.style.transform = 'translateY(-100%) scale(1.1)'; ws.style.opacity = '0'; setTimeout(() => ws.style.display = 'none', 800); }
+        const boqData = [ { n: "التجهيزات والموقع (Mobilization)", w: 2.50 }, { n: "الأعمال الإنشائية تحت الأرض (Sub Structure)", w: 9.79 }, { n: "الهيكل العلوي (Super Structure)", w: 24.02 }, { n: "أعمال الطابوق (Block work)", w: 6.59 }, { n: "أعمال البلاستر (Plaster)", w: 40.00 }, { n: "أعمال الأصباغ (Painting)", w: 3.71 }, { n: "التشطيبات (Finishes)", w: 9.08 }, { n: "أعمال العزل (Water proofing)", w: 4.56 }, { n: "أعمال النجارة (Joinery Works)", w: 2.25 }, { n: "أعمال الألمنيوم والزجاج (Aluminum & Glazing)", w: 4.90 }, { n: "أعمال الجبس والأسقف المستعارة (Gypsum & False Ceiling)", w: 0.50 }, { n: "الأعمال الكهربائية (Electrical Works)", w: 7.51 }, { n: "أعمال السباكة (Plumbing Works)", w: 6.88 }, { n: "الأعمال الخارجية (External Works)", w: 12.08 } ];
+        let projects = []; let activeIdx = 0;
+        function init() { const embeddedDataElement = document.getElementById('embedded-data'); const embeddedProjects = JSON.parse(embeddedDataElement.textContent || '[]'); const localProjects = JSON.parse(localStorage.getItem('kayan_pro_v8_7')) || []; projects = embeddedProjects.length >= localProjects.length ? embeddedProjects : localProjects; setTimeout(() => { const lb = document.getElementById('l-bar'); if(lb) lb.style.width = '100%'; document.getElementById('welcome-screen').classList.add('ready'); }, 500); if(projects.length === 0) addNewProject(); renderSidebar(); loadProject(0); }
+        function exportDataToNewFile() { const dataString = JSON.stringify(projects); const currentHTML = document.documentElement.outerHTML; const newHTML = currentHTML.replace(/<script id="embedded-data" type="application\/json">.*?<\/script>/, `<script id="embedded-data" type="application/json">${dataString}<\/script>`); const blob = new Blob(["<!DOCTYPE html>\n" + newHTML], { type: 'text/html' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `KAYAN_SYSTEM_BACKUP_${new Date().toISOString().slice(0,10)}.html`; a.click(); alert("تم إنشاء نسخة محملة بالبيانات. يمكنك نقل هذا الملف الجديد لأي جهاز آخر وستجد بياناتك جاهزة."); }
+        function addNewProject() { const p = { c_name: "شركة مقاولات جديدة", c_cr: "", c_trn: "", o_name: "", o_id: "", o_loc: "دبي", o_type: "فيلا سكنية", f_val: 0, adv_val: 0, pay_seq: 1, doc_date: "", floors: "", pay_no: "Interim Payment #01", owner_side_budget: 0, program_support_budget: 0, payments: [], deductions: [], boq: boqData.map(item => ({ n: item.n, w: item.w, prev: 0, cur: 0 })) }; projects.push(p); activeIdx = projects.length - 1; save(); renderSidebar(); loadProject(activeIdx); }
+        function loadProject(idx) { activeIdx = idx; const p = projects[idx]; document.getElementById('c_name').value = p.c_name; document.getElementById('c_cr').value = p.c_cr || ''; document.getElementById('c_trn').value = p.c_trn || ''; document.getElementById('o_name').value = p.o_name || ''; document.getElementById('o_id').value = p.o_id || ''; document.getElementById('o_loc').value = p.o_loc; document.getElementById('f_val').value = p.f_val || 0; document.getElementById('adv_val').value = p.adv_val || 0; document.getElementById('pay_seq').value = p.pay_seq || 1; document.getElementById('doc_date').value = p.doc_date || ''; document.getElementById('floors').value = p.floors || ''; document.getElementById('pay_num_display').value = p.pay_no || ''; document.getElementById('owner_side_budget').value = p.owner_side_budget || 0; document.getElementById('program_support_budget').value = p.program_support_budget || 0; renderBOQ(); renderPayments(); renderDeductions(); calculate(); renderSidebar(); }
+        function renderBOQ() { const b = document.getElementById('boq-body'); b.innerHTML = ''; projects[activeIdx].boq.forEach((item, i) => { b.innerHTML += `<tr><td>${i+1}</td><td style="text-align:right; font-weight:700;">${item.n}</td><td><input type="number" step="0.01" value="${item.w}" oninput="updateBOQ(${i},'w',this.value)"></td><td><input type="number" step="0.01" value="${item.prev}" oninput="updateBOQ(${i},'prev',this.value)"></td><td><input type="number" step="0.01" value="${item.cur}" oninput="updateBOQ(${i},'cur',this.value)"></td><td style="text-align:left; font-weight:700;" id="v-${i}">0</td></tr>`; }); }
+        function updateBOQ(i, f, v) { projects[activeIdx].boq[i][f] = parseFloat(v)||0; calculate(); }
+        function calculate() { const p = projects[activeIdx]; let gross = 0; p.boq.forEach((item, i) => { let diff = item.cur - item.prev; let val = (p.f_val * (item.w/100) * (diff/100)); document.getElementById(`v-${i}`).innerText = Math.max(0, val).toLocaleString(undefined, {minimumFractionDigits: 2}); gross += (p.f_val * (item.w/100) * (item.cur/100)); }); const advVal = parseFloat(p.adv_val) || 0; const seq = parseInt(p.pay_seq) || 1; const currentRecovery = (seq <= 10 && advVal > 0) ? (advVal * 0.10) : 0; let prevPaid = p.payments.reduce((a,b)=> a + parseFloat(b.amount||0), 0); let totalManualDeductions = (p.deductions || []).reduce((a,b)=> a + parseFloat(b.amount||0), 0); let subTotal = gross - prevPaid - totalManualDeductions - currentRecovery; let vatAmount = subTotal * 0.05; const net = subTotal + vatAmount; let ownerBudget = parseFloat(p.owner_side_budget) || 0; let programBudget = parseFloat(p.program_support_budget) || 0; let fromOwner = Math.min(net, ownerBudget); let remainingNet = net - fromOwner; let fromProgram = Math.min(remainingNet, programBudget); let outstanding = remainingNet - fromProgram; let remOwner = ownerBudget - fromOwner; let remProg = programBudget - fromProgram; document.getElementById('stat-gross').innerText = gross.toLocaleString(undefined, {minimumFractionDigits: 2}); document.getElementById('stat-owner-remain').innerText = remOwner.toLocaleString(undefined, {minimumFractionDigits: 2}); document.getElementById('stat-program-remain').innerText = remProg.toLocaleString(undefined, {minimumFractionDigits: 2}); document.getElementById('stat-recovered').innerText = currentRecovery.toLocaleString(undefined, {minimumFractionDigits: 2}); document.getElementById('stat-net').innerText = net.toLocaleString(undefined, {minimumFractionDigits: 2}); document.getElementById('adv-counter').innerText = seq <= 10 ? `الخصم رقم ${seq} من 10` : "تم الاسترداد بالكامل"; const fmt = (num) => num.toLocaleString(undefined, {minimumFractionDigits: 2}); document.getElementById('slip_proj_name').innerText = p.o_type + " - " + p.o_loc; document.getElementById('slip_contractor').innerText = p.c_name; document.getElementById('slip_owner').innerText = p.o_name; document.getElementById('slip_pay_no').innerText = p.pay_no; document.getElementById('slip_date').innerText = p.doc_date || new Date().toLocaleDateString(); document.getElementById('slip_plaster_stat').innerText = p.boq[4].cur + "% Completed"; document.getElementById('slip_adv_counter').innerText = `قسط ${seq} من 10`; document.getElementById('slip_f_owner').innerText = fmt(fromOwner); document.getElementById('slip_f_program').innerText = fmt(fromProgram); document.getElementById('slip_r_owner').innerText = fmt(remOwner); document.getElementById('slip_r_program').innerText = fmt(remProg); const slipBody = document.getElementById('slip-financial-tbody'); slipBody.innerHTML = `<tr><td style="text-align:right">Work Completed to Date / قيمة الأعمال المنفذة</td><td style="text-align:left">${fmt(gross)}</td></tr>${currentRecovery > 0 ? `<tr><td style="text-align:right; color:red">Advance Recovery (10%) / استرداد مقدم (قسط ${seq})</td><td style="text-align:left; color:red">(${fmt(currentRecovery)})</td></tr>` : ''}<tr><td style="text-align:right">Previous Payments / الدفعات المستلمة سابقاً</td><td style="text-align:left">(${fmt(prevPaid)})</td></tr>`; (p.deductions || []).forEach(d => { slipBody.innerHTML += `<tr><td style="text-align:right">${d.reason} / خصم إضافي</td><td style="text-align:left; color:red">(${fmt(d.amount)})</td></tr>`; }); slipBody.innerHTML += `<tr><td style="text-align:right">Sub Total / الإجمالي قبل الضريبة</td><td style="text-align:left">${fmt(subTotal)}</td></tr><tr><td style="text-align:right">VAT (5%) / ضريبة القيمة المضافة</td><td style="text-align:left">${fmt(vatAmount)}</td></tr><tr class="net-payable-row"><td style="text-align:right">Net Payable Amount / صافي المبلغ المستحق للـصرف</td><td style="text-align:left">${fmt(net)}</td></tr>`; save(); }
+        function addPayment() { projects[activeIdx].payments.push({note: "دفعة سابقة " + (projects[activeIdx].payments.length + 1), date: new Date().toISOString().split('T')[0], amount: 0}); renderPayments(); }
+        function renderPayments() { const b = document.getElementById('pay-body'); b.innerHTML = ''; projects[activeIdx].payments.forEach((p, i) => { b.innerHTML += `<tr><td><input type="text" value="${p.note}" oninput="projects[activeIdx].payments[${i}].note=this.value; save();"></td><td><input type="date" value="${p.date}" oninput="projects[activeIdx].payments[${i}].date=this.value; save();"></td><td><input type="number" value="${p.amount}" oninput="projects[activeIdx].payments[${i}].amount=this.value; calculate();"></td><td><button class="del-btn" onclick="projects[activeIdx].payments.splice(${i},1); renderPayments(); calculate();">×</button></td></tr>`; }); }
+        function addDeduction() { if(!projects[activeIdx].deductions) projects[activeIdx].deductions = []; projects[activeIdx].deductions.push({reason: "سبب الخصم", amount: 0}); renderDeductions(); }
+        function renderDeductions() { const b = document.getElementById('deduction-body'); b.innerHTML = ''; if(!projects[activeIdx].deductions) projects[activeIdx].deductions = []; projects[activeIdx].deductions.forEach((d, i) => { b.innerHTML += `<tr><td><input type="text" value="${d.reason}" oninput="projects[activeIdx].deductions[${i}].reason=this.value; calculate();"></td><td><input type="number" value="${d.amount}" oninput="projects[activeIdx].deductions[${i}].amount=this.value; calculate();"></td><td><button class="del-btn" onclick="projects[activeIdx].deductions.splice(${i},1); renderDeductions(); calculate();">×</button></td></tr>`; }); }
+        function updateProj() { const p = projects[activeIdx]; p.c_name = document.getElementById('c_name').value; p.c_cr = document.getElementById('c_cr').value; p.c_trn = document.getElementById('c_trn').value; p.o_name = document.getElementById('o_name').value; p.o_id = document.getElementById('o_id').value; p.o_loc = document.getElementById('o_loc').value; p.f_val = parseFloat(document.getElementById('f_val').value)||0; p.adv_val = parseFloat(document.getElementById('adv_val').value)||0; p.pay_seq = parseInt(document.getElementById('pay_seq').value)||1; p.doc_date = document.getElementById('doc_date').value; p.floors = document.getElementById('floors').value; p.pay_no = document.getElementById('pay_num_display').value; p.owner_side_budget = document.getElementById('owner_side_budget').value; p.program_support_budget = document.getElementById('program_support_budget').value; save(); renderSidebar(); calculate(); }
+        function save() { localStorage.setItem('kayan_pro_v8_7', JSON.stringify(projects)); }
+        function renderSidebar() { const l = document.getElementById('project-list'); l.innerHTML = ''; projects.forEach((p,i) => { const div = document.createElement('div'); div.className = `project-item ${i===activeIdx?'active':''}`; div.onclick = () => loadProject(i); div.innerHTML = `<span>${p.c_name || 'بدون اسم'}</span> <span class="del-btn" onclick="event.stopPropagation(); if(confirm('حذف؟')){projects.splice(${i},1); save(); init();}">×</span>`; l.appendChild(div); }); }
+        window.onload = init;
+    </script>
+</body>
+</html>
+</textarea>
+
+    <textarea id="app-overtime" style="display:none;">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطالبة مالية ذكية - كيان الإبداع</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --orange: #e67e22; --dark-gray: #2c3e50; --soft-gray: #f9f9f9; --border: #e0e0e0; }
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background: #ced6e0; margin: 0; padding: 30px 0; color: var(--dark-gray); }
+        .a4-page { width: 210mm; min-height: 297mm; margin: auto; background: white; padding: 20mm; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .a4-page::before { content: ""; position: absolute; top: 0; right: 0; width: 6px; height: 100%; background: linear-gradient(to bottom, var(--orange), var(--dark-gray)); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 30px; }
+        .logo-uploader { width: 150px; height: 80px; border: 1px dashed var(--orange); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; background: var(--soft-gray); transition: 0.3s; }
+        .logo-uploader:hover { border-color: var(--dark-gray); background: white; }
+        .logo-uploader img { max-width: 100%; max-height: 100%; display: none; object-fit: contain; }
+        .logo-uploader span { font-size: 11px; color: var(--orange); font-weight: bold; text-align: center; }
+        .company-info { text-align: left; }
+        .company-info h1 { margin: 0; font-size: 26px; font-weight: 800; color: var(--dark-gray); }
+        .company-info h1 span { color: var(--orange); }
+        .company-info p { margin: 2px 0; font-size: 13px; color: #7f8c8d; font-weight: 500; }
+        .project-section { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; background: var(--soft-gray); padding: 20px; border-radius: 4px; }
+        .input-box { margin-bottom: 10px; }
+        .input-box label { display: block; font-size: 10px; font-weight: 800; color: var(--orange); text-transform: uppercase; margin-bottom: 4px; }
+        .input-box input { width: 100%; border: none; border-bottom: 1px solid #ccc; background: transparent; padding: 5px 0; font-size: 14px; font-weight: 600; outline: none; transition: 0.3s; }
+        .input-box input:focus { border-bottom-color: var(--orange); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: var(--dark-gray); color: white; padding: 12px; font-size: 12px; text-align: center; font-weight: 500; }
+        td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; }
+        .table-input { width: 100%; border: none; background: transparent; text-align: center; font-size: 13px; font-weight: 600; outline: none; }
+        .hours-col { font-weight: 800; color: var(--orange); }
+        .total-col { font-weight: 800; color: var(--dark-gray); }
+        #eStamp { position: absolute; bottom: 150px; right: 100px; width: 140px; height: 140px; border: 3px solid var(--orange); border-radius: 50%; display: none; flex-direction: column; align-items: center; justify-content: center; color: var(--orange); transform: rotate(-8deg); opacity: 0.7; background: rgba(255, 255, 255, 0.4); border-style: double; z-index: 5; user-select: none; pointer-events: none; }
+        #eStamp b { font-size: 13px; text-align: center; line-height: 1.2; margin-bottom: 5px; }
+        #eStamp .eng-name { font-size: 10px; font-weight: 800; border-top: 1px solid var(--orange); border-bottom: 1px solid var(--orange); padding: 2px 5px; margin: 3px 0; }
+        #eStamp .stamp-date { font-size: 10px; font-weight: 600; }
+        .footer-area { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; padding-top: 40px; }
+        .grand-total { background: var(--dark-gray); color: white; padding: 20px 40px; border-radius: 4px; text-align: right; min-width: 280px; }
+        .grand-total label { font-size: 12px; opacity: 0.7; display: block; margin-bottom: 5px; }
+        .grand-total .val { font-size: 28px; font-weight: 800; color: var(--orange); }
+        .sig-box { width: 150px; text-align: center; }
+        .sig-line { border-top: 1px solid var(--dark-gray); margin-bottom: 10px; }
+        .sig-box p { margin: 0; font-size: 12px; font-weight: 700; color: #7f8c8d; }
+        .no-print-controls { position: fixed; top: 20px; left: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 100; }
+        .btn { padding: 12px 25px; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .btn-p { background: var(--orange); color: white; }
+        .btn-s { background: #27ae60; color: white; }
+        .btn-a { background: var(--dark-gray); color: white; }
+        @media print { body { background: white; padding: 0; } .a4-page { box-shadow: none; margin: 0; width: 100%; border: none; } .no-print-controls, .btn-a { display: none !important; } input { border: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="no-print-controls">
+        <button class="btn btn-p" onclick="window.print()">🖨️ طباعة المستند (PDF)</button>
+        <button class="btn btn-s" onclick="toggleStamp()">💮 إضافة الختم الفاخر</button>
+        <button class="btn btn-a" onclick="addRow()">➕ إضافة سطر عمل</button>
+    </div>
+    <div class="a4-page">
+        <div class="header">
+            <div class="logo-uploader no-print" onclick="document.getElementById('li').click()">
+                <span id="lh">اضغط لرفع الشعار</span><img id="lp">
+                <input type="file" id="li" hidden onchange="loadLogo(this)">
+            </div>
+            <div class="company-info"><h1>كيان <span>الإبداع</span></h1><p>للاستشارات الهندسية | Engineering Consultancy</p><p>دبي، الإمارات العربية المتحدة</p></div>
+        </div>
+        <div style="text-align: center; margin-bottom: 25px;"><h2 style="font-size: 20px; letter-spacing: 2px; color: var(--dark-gray); border-bottom: 2px solid var(--orange); display: inline-block; padding-bottom: 5px;">مطالبة ساعات العمل الإضافية</h2></div>
+        <div class="project-section">
+            <div class="group-right">
+                <div class="input-box"><label>اسم المشروع</label><input type="text" placeholder="أدخل اسم المشروع"></div>
+                <div class="input-box"><label>المنطقة / الموقع</label><input type="text" placeholder="مثلاً: دبي، مرسى دبي"></div>
+                <div class="input-box"><label>رقم المشروع</label><input type="text" placeholder="KE-PROJ-2026-..."></div>
+            </div>
+            <div class="group-left">
+                <div class="input-box"><label>الغرض من الساعات الإضافية</label><input type="text" placeholder="مثلاً: إشراف على صب خرساني ليلى"></div>
+                <div class="input-box"><label>المالك</label><input type="text" placeholder="اسم المالك / جهة التطوير"></div>
+                <div class="input-box"><label>المقاول الرئيسي</label><input type="text" placeholder="اسم شركة المقاولات المنفذة"></div>
+            </div>
+        </div>
+        <table>
+            <thead><tr><th width="15%">التاريخ</th><th width="20%">اسم المهندس</th><th width="12%">وقت الدخول</th><th width="12%">وقت الخروج</th><th width="10%">الساعات</th><th width="12%">السعر (AED)</th><th width="15%">الإجمالي</th></tr></thead>
+            <tbody id="rows">
+                <tr><td><input type="date" class="table-input"></td><td><input type="text" class="table-input engineer-name-input" placeholder="اسم المهندس" oninput="updateStampName(this)"></td><td><input type="time" class="table-input t-in" onchange="calc(this)"></td><td><input type="time" class="table-input t-out" onchange="calc(this)"></td><td class="hours-col">0.00</td><td><input type="number" class="table-input rate" value="200" oninput="calc(this)"></td><td class="total-col">0.00</td></tr>
+            </tbody>
+        </table>
+        <div id="eStamp"><b>كيان الإبداع<br>للاستشارات الهندسية</b><div class="eng-name" id="stampEngName">اسم المهندس</div><div class="stamp-date" id="stampDate">05-05-2026</div><div style="font-size: 8px; font-weight: bold; margin-top: 2px;">APPROVED</div></div>
+        <div class="footer-area">
+            <div style="display: flex; gap: 30px;"><div class="sig-box"><div class="sig-line"></div><p>إعداد: كيان الإبداع</p></div><div class="sig-box"><div class="sig-line"></div><p>اعتماد مدير المشروع</p></div></div>
+            <div class="grand-total"><label>إجمالي القيمة المستحقة</label><div class="val" id="gTotal">0.00 AED</div></div>
+        </div>
+    </div>
+    <script>
+        const d = new Date(); document.getElementById('stampDate').innerText = d.toLocaleDateString('en-GB').replace(/\//g, '-');
+        function loadLogo(inp) { if (inp.files && inp.files[0]) { const r = new FileReader(); r.onload = e => { document.getElementById('lp').src = e.target.result; document.getElementById('lp').style.display = 'block'; document.getElementById('lh').style.display = 'none'; }; r.readAsDataURL(inp.files[0]); } }
+        function toggleStamp() { const s = document.getElementById('eStamp'); s.style.display = (s.style.display === 'flex') ? 'none' : 'flex'; }
+        function updateStampName(inp) { document.getElementById('stampEngName').innerText = inp.value || "اسم المهندس"; }
+        function addRow() { const tr = document.createElement('tr'); tr.innerHTML = `<td><input type="date" class="table-input"></td><td><input type="text" class="table-input engineer-name-input" placeholder="..." oninput="updateStampName(this)"></td><td><input type="time" class="table-input t-in" onchange="calc(this)"></td><td><input type="time" class="table-input t-out" onchange="calc(this)"></td><td class="hours-col">0.00</td><td><input type="number" class="table-input rate" value="200" oninput="calc(this)"></td><td class="total-col">0.00</td>`; document.getElementById('rows').appendChild(tr); }
+        function calc(el) { const row = el.closest('tr'); const inT = row.querySelector('.t-in').value; const outT = row.querySelector('.t-out').value; const rate = parseFloat(row.querySelector('.rate').value) || 0; const hCell = row.querySelector('.hours-col'); const tCell = row.querySelector('.total-col'); if (inT && outT) { const s = new Date(`2026-01-01T${inT}`); let e = new Date(`2026-01-01T${outT}`); if (e < s) e.setDate(e.getDate() + 1); const hrs = (e - s) / (1000 * 60 * 60); hCell.innerText = hrs.toFixed(2); tCell.innerText = (hrs * rate).toLocaleString(undefined, {minimumFractionDigits: 2}); } let total = 0; document.querySelectorAll('.total-col').forEach(td => { total += parseFloat(td.innerText.replace(/,/g, '')) || 0; }); document.getElementById('gTotal').innerText = total.toLocaleString(undefined, {minimumFractionDigits: 2}) + " AED"; }
+    </script>
+</body>
+</html>
+</textarea>
+
+    <textarea id="app-tracker" style="display:none;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAYAN | Professional Engineering System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Inter:wght@400;600;700;900&display=swap');
+        :root { --kayan-orange: #F26522; }
+        body { font-family: 'Inter', 'Cairo', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+        .bg-kayan { background-color: var(--kayan-orange); }
+        .text-kayan { color: var(--kayan-orange); }
+        .border-kayan { border-color: var(--kayan-orange); }
+        .a4-page { width: 210mm; height: 297mm; background-color: white; background-size: 100% 100%; background-repeat: no-repeat; padding: 60mm 20mm 40mm 20mm; margin: 0 auto; position: relative; box-shadow: 0 0 40px rgba(0,0,0,0.15); display: flex; flex-direction: column; }
+        .bilingual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; height: 100%; }
+        .lang-ar { direction: rtl; font-family: 'Cairo', sans-serif; text-align: justify; }
+        .lang-en { direction: ltr; text-align: justify; }
+        @media print { body * { visibility: hidden; } #printableLetter, #printableLetter * { visibility: visible; } #printableLetter { position: fixed; left: 0; top: 0; width: 210mm; height: 297mm; box-shadow: none; } .no-print { display: none !important; } }
+        .input-field { background: #ffffff; border: 1px solid #e2e8f0; padding: 0.75rem 1rem; border-radius: 0.75rem; outline: none; transition: all 0.2s; font-size: 0.875rem; }
+        .input-field:focus { border-color: var(--kayan-orange); ring: 2px; ring-color: rgba(242, 101, 34, 0.2); }
+    </style>
+</head>
+<body class="min-h-screen">
+    <header class="bg-white border-b-4 border-kayan shadow-sm px-8 py-5 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <div class="bg-kayan text-white font-black p-2 rounded-xl text-3xl px-6 shadow-lg shadow-orange-100">K</div>
+            <div><h1 class="text-xl font-black text-slate-800 tracking-tight leading-none">KAYAN ENGINEERING</h1><p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em] mt-1">Standard Project Dashboard</p></div>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="text-right border-r pr-6 border-slate-100"><p id="dateDisplay" class="font-black text-slate-700"></p><p class="text-[10px] text-kayan font-bold uppercase tracking-widest">Live Control</p></div>
+            <div class="flex gap-2"><input type="file" id="headletterInput" class="hidden" accept="image/*" onchange="handleHeadletter(this)"><button onclick="document.getElementById('headletterInput').click()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2">UPDATE HEADLETTER</button></div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6 space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border-b-4 border-slate-200 transition hover:translate-y-[-4px]"><span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Site Projects</span><p id="statTotal" class="text-4xl font-black text-slate-800 mt-2">0</p></div>
+            <div class="bg-white p-6 rounded-3xl shadow-sm border-b-4 border-green-500 transition hover:translate-y-[-4px]"><span class="text-[10px] font-black text-green-500 uppercase tracking-widest">On Schedule</span><p id="statOn" class="text-4xl font-black text-green-600 mt-2">0</p></div>
+            <div class="bg-white p-6 rounded-3xl shadow-sm border-b-4 border-red-500 transition hover:translate-y-[-4px]"><span class="text-[10px] font-black text-red-500 uppercase tracking-widest">Delayed / Off Track</span><p id="statOff" class="text-4xl font-black text-red-600 mt-2">0</p></div>
+            <div class="bg-white p-6 rounded-3xl shadow-sm border-b-4 border-orange-400 transition hover:translate-y-[-4px]"><span class="text-[10px] font-black text-orange-500 uppercase tracking-widest">Pending Notices</span><p id="statLetters" class="text-4xl font-black text-orange-600 mt-2">0</p></div>
+        </div>
+
+        <section class="bg-white p-8 rounded-3xl shadow-md border border-slate-100">
+            <div class="flex items-center gap-3 mb-6"><div class="w-2 h-6 bg-kayan rounded-full"></div><h2 class="text-sm font-black text-slate-800 uppercase tracking-widest">Project Entry</h2></div>
+            <form id="projectForm" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <input type="text" id="pNo" placeholder="Project No. (e.g. 646)" required class="input-field">
+                <input type="text" id="pName" placeholder="Project Name / Location" required class="input-field col-span-1 md:col-span-2">
+                <input type="text" id="pLand" placeholder="Land Number" class="input-field">
+                <select id="pEmirate" class="input-field"><option value="Dubai">Dubai</option><option value="Sharjah">Sharjah</option><option value="Abu Dhabi">Abu Dhabi</option><option value="Ajman">Ajman</option></select>
+                <input type="text" id="cName" placeholder="Contractor Manager" required class="input-field">
+                <input type="text" id="compName" placeholder="Contracting Company" required class="input-field col-span-1 md:col-span-3">
+                <button type="submit" class="bg-kayan hover:bg-orange-600 text-white font-black py-3.5 rounded-xl shadow-lg shadow-orange-100 transition-all active:scale-95">+ REGISTER PROJECT</button>
+            </form>
+        </section>
+
+        <section class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
+            <div class="p-6 bg-slate-800 text-white flex justify-between items-center"><div class="flex items-center gap-6"><h3 class="font-black uppercase text-xs tracking-widest">Site Progress Monitor</h3><div class="relative"><input type="text" id="projectSearch" onkeyup="renderDashboard()" placeholder="Search site..." class="bg-slate-700 text-white text-xs px-10 py-2 rounded-xl border border-slate-600 focus:ring-1 focus:ring-kayan outline-none w-64 transition-all"></div></div></div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50 border-b border-slate-100"><tr><th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Site Information</th><th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Contractor Entity</th><th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Docs & Progress</th><th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Project Health</th><th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Actions</th></tr></thead>
+                    <tbody id="projectList" class="divide-y divide-slate-50"></tbody>
+                </table>
+            </div>
+            <div id="noProjects" class="p-24 text-center hidden"><p class="text-slate-300 font-bold italic">No active projects found.</p></div>
+        </section>
+    </main>
+
+    <div id="viewModal" class="fixed inset-0 z-[100] hidden bg-slate-900/90 backdrop-blur-md flex justify-center items-center p-8">
+        <div class="bg-white w-full max-w-6xl h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-5 border-b flex justify-between items-center bg-slate-50"><h3 class="font-black text-slate-800 text-sm flex items-center gap-3"><span class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></span>ENGINEERING DOCUMENT REVIEW</h3><button onclick="closeModal('viewModal')" class="bg-red-50 text-red-500 hover:bg-red-500 hover:text-white font-black px-6 py-2 rounded-xl transition text-xs">EXIT VIEWER</button></div>
+            <div id="viewContent" class="flex-1 bg-slate-200 overflow-auto flex justify-center p-4"></div>
+        </div>
+    </div>
+
+    <div id="letterModal" class="fixed inset-0 z-[100] hidden overflow-y-auto pt-10 pb-20 flex justify-center items-start bg-slate-900/95">
+        <div class="flex flex-col items-center">
+            <div class="no-print bg-white p-6 rounded-t-3xl shadow-2xl w-[210mm] flex justify-between items-center border-b">
+                <div><h3 class="font-black text-slate-800 uppercase text-xs tracking-widest">Notice to Contractor</h3><p class="text-[10px] text-slate-400 font-bold">Standard Engineering Reminder</p></div>
+                <div class="flex gap-4"><button onclick="closeModal('letterModal')" class="px-6 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-600 text-xs transition hover:bg-slate-200">Discard</button><button onclick="window.print()" class="px-8 py-2.5 rounded-xl bg-blue-600 text-white font-black shadow-lg shadow-blue-200 text-xs transition hover:scale-105">PRINT DOCUMENT</button></div>
+            </div>
+            <div id="printableLetter" class="a4-page">
+                <div class="flex justify-between border-b-2 border-slate-100 pb-4 mb-6"><div class="lang-en text-[11pt]"><p><strong>Date:</strong> <span class="fill-date"></span></p><p><strong>Ref:</strong> <span class="fill-ref"></span></p><p><strong>To:</strong> <span class="fill-company"></span></p><p><strong>Attn:</strong> <span class="fill-contractor"></span></p></div><div class="lang-ar text-[12pt]"><p><strong>التاريخ:</strong> <span class="fill-date"></span></p><p><strong>المرجع:</strong> <span class="fill-ref"></span></p><p><strong>إلى:</strong> <span class="fill-company"></span></p><p><strong>عناية:</strong> <span class="fill-contractor"></span></p></div></div>
+                <div class="bilingual-grid">
+                    <div class="lang-en text-[10.5pt]"><p class="font-bold underline mb-5 text-red-600">Subject: Notice of Delay & Schedule Deviation</p><p class="mb-4">Dear Sir,</p><p class="mb-4">With reference to project <strong><span class="fill-pname"></span></strong>, we formally notify you that current progress is <strong>OFF TRACK</strong>.</p><p class="mb-4">The site execution does not match the approved timeline. You are hereby instructed to submit a recovery plan within 48 hours to rectify the delay.</p><p class="mb-4">Immediate action is required to avoid further consequences.</p><div class="mt-10"><p>Best Regards,</p><p class="font-black text-kayan mt-2">Kayan Engineering Consultancy</p><p class="font-bold">ENGINEER AHMED</p></div></div>
+                    <div class="lang-ar text-[11pt]"><p class="font-bold underline mb-5 text-red-600">الموضوع: إخطار بوجود تأخير وانحراف عن الجدول الزمني</p><p class="mb-4">سيدي العزيز،</p><p class="mb-4">بالإشارة للمشروع <strong><span class="fill-pname"></span></strong>، نحيطكم علماً بأن التقدم الحالي <strong>خارج المسار المعتمد</strong>.</p><p class="mb-4">تنفيذ الموقع لا يتطابق مع الجدول الزمني. يتم توجيهكم لتقديم خطة تدارك خلال 48 ساعة لتصحيح هذا التأخير.</p><p class="mb-4">مطلوب اتخاذ إجراء فوري لتجنب العواقب القانونية والتعاقدية.</p><div class="mt-10"><p>مع خالص التقدير،</p><p class="font-black text-kayan mt-2">كيان للاستشارات الهندسية</p><p class="font-bold">المهندس أحمد</p></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DB_NAME = 'KayanDynamicDB'; const STORE_NAME = 'projects'; const META_STORE = 'metadata'; let db;
+        const request = indexedDB.open(DB_NAME, 3);
+        request.onupgradeneeded = e => { db = e.target.result; if(!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' }); if(!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE); };
+        request.onsuccess = e => { db = e.target.result; loadHeadletter(); renderDashboard(); };
+        const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        document.getElementById('dateDisplay').innerText = today;
+        document.getElementById('projectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const project = { id: Date.now(), pNo: document.getElementById('pNo').value, name: document.getElementById('pName').value, land: document.getElementById('pLand').value, emirate: document.getElementById('pEmirate').value, contractor: document.getElementById('cName').value, company: document.getElementById('compName').value, status: 'ON TRACK', progress: 0, fileData: null };
+            db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).add(project).onsuccess = () => { this.reset(); renderDashboard(); };
+        });
+        async function renderDashboard() {
+            const query = document.getElementById('projectSearch').value.toLowerCase(); const list = document.getElementById('projectList');
+            db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll().onsuccess = e => {
+                const projects = e.target.result; list.innerHTML = '';
+                const filtered = projects.filter(p => p.name.toLowerCase().includes(query) || p.company.toLowerCase().includes(query));
+                filtered.forEach(p => {
+                    const tr = document.createElement('tr'); tr.className = "hover:bg-slate-50 transition group";
+                    tr.innerHTML = `
+                        <td class="p-6"><div class="flex items-center gap-4"><span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-[10px] font-black tracking-tighter">#${p.pNo}</span><div><p class="font-black text-slate-800 text-sm">${p.name}</p><p class="text-[10px] text-slate-400 font-bold uppercase">${p.emirate} | LAND: ${p.land || 'N/A'}</p></div></div></td>
+                        <td class="p-6"><p class="text-sm font-bold text-slate-700">${p.company}</p><p class="text-[10px] text-slate-400 font-medium">${p.contractor}</p></td>
+                        <td class="p-6"><div class="flex flex-col gap-2"><div class="flex items-center gap-3"><input type="range" min="0" max="100" value="${p.progress}" onchange="updateProgress(${p.id}, this.value)" class="w-full accent-orange-500"><span class="text-xs font-black text-slate-600 w-8">${p.progress}%</span></div><div class="flex gap-2"><input type="file" id="f-${p.id}" class="hidden" onchange="uploadFile(${p.id}, this)"><button onclick="document.getElementById('f-${p.id}').click()" class="flex-1 bg-slate-50 border border-slate-200 text-[9px] font-black p-1 rounded-lg hover:bg-slate-100 uppercase">Upload Doc</button>${p.fileData ? `<button onclick="viewDoc(${p.id})" class="bg-blue-50 text-blue-600 text-[9px] font-black px-3 rounded-lg border border-blue-100 hover:bg-blue-100">VIEW</button>` : ''}</div></div></td>
+                        <td class="p-6 text-center"><div class="flex justify-center gap-2"><button onclick="setStatus(${p.id}, 'ON TRACK')" class="text-[9px] font-black px-3 py-1.5 rounded-lg transition-all ${p.status === 'ON TRACK' ? 'bg-green-500 text-white shadow-md' : 'bg-slate-100 text-slate-400'}">ON TRACK</button><button onclick="setStatus(${p.id}, 'OFF TRACK')" class="text-[9px] font-black px-3 py-1.5 rounded-lg transition-all ${p.status === 'OFF TRACK' ? 'bg-red-500 text-white shadow-md' : 'bg-slate-100 text-slate-400'}">OFF TRACK</button></div></td>
+                        <td class="p-6"><div class="flex justify-center gap-3 items-center">${p.status === 'OFF TRACK' ? `<button onclick="openNotice(${p.id})" class="bg-slate-800 text-white px-5 py-2 rounded-xl text-[10px] font-black hover:bg-black transition shadow-sm">REMINDER</button>` : '<span class="text-[10px] text-slate-300 font-bold italic">Healthy</span>'}<button onclick="deleteProject(${p.id})" class="text-slate-300 hover:text-red-500 transition"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button></div></td>
+                    `;
+                    list.appendChild(tr);
+                });
+                document.getElementById('statTotal').innerText = projects.length; document.getElementById('statOn').innerText = projects.filter(x => x.status === 'ON TRACK').length; document.getElementById('statOff').innerText = projects.filter(x => x.status === 'OFF TRACK').length; document.getElementById('statLetters').innerText = projects.filter(x => x.status === 'OFF TRACK').length;
+            };
+        }
+        function updateProgress(id, val) { const store = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME); store.get(id).onsuccess = e => { const p = e.target.result; p.progress = val; store.put(p).onsuccess = () => renderDashboard(); }; }
+        function setStatus(id, status) { const store = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME); store.get(id).onsuccess = e => { const p = e.target.result; p.status = status; store.put(p).onsuccess = () => renderDashboard(); }; }
+        function uploadFile(id, input) { if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = e => { const store = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME); store.get(id).onsuccess = ev => { const p = ev.target.result; p.fileData = e.target.result; store.put(p).onsuccess = () => renderDashboard(); }; }; reader.readAsDataURL(input.files[0]); } }
+        function viewDoc(id) { db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(id).onsuccess = e => { const p = e.target.result; const container = document.getElementById('viewContent'); container.innerHTML = ''; if (p.fileData && p.fileData.includes('pdf')) { container.innerHTML = `<embed src="${p.fileData}" type="application/pdf" class="w-full h-full rounded-xl shadow-lg">`; } else if (p.fileData) { container.innerHTML = `<img src="${p.fileData}" class="max-h-full rounded-xl shadow-lg object-contain">`; } document.getElementById('viewModal').classList.remove('hidden'); }; }
+        function deleteProject(id) { if(confirm("Remove project from system?")) { db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(id).onsuccess = () => renderDashboard(); } }
+        function handleHeadletter(input) { if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = e => { db.transaction(META_STORE, 'readwrite').objectStore(META_STORE).put(e.target.result, 'customHeadletter').onsuccess = () => loadHeadletter(); }; reader.readAsDataURL(input.files[0]); } }
+        function loadHeadletter() { db.transaction(META_STORE, 'readonly').objectStore(META_STORE).get('customHeadletter').onsuccess = e => { if(e.target.result) document.getElementById('printableLetter').style.backgroundImage = `url(${e.target.result})`; }; }
+        function openNotice(id) { db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(id).onsuccess = e => { const p = e.target.result; document.querySelectorAll('.fill-date').forEach(el => el.innerText = today); document.querySelectorAll('.fill-ref').forEach(el => el.innerText = `KAYAN-${p.pNo}-${new Date().getFullYear()}`); document.querySelectorAll('.fill-company').forEach(el => el.innerText = p.company); document.querySelectorAll('.fill-contractor').forEach(el => el.innerText = p.contractor); document.querySelectorAll('.fill-pname').forEach(el => el.innerText = p.name); document.getElementById('letterModal').classList.remove('hidden'); }; }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    </script>
+</body>
+</html>
+</textarea>
+
+    <script>
+        // 1. Handle Welcome Scene
+        setTimeout(() => {
+            const welcome = document.getElementById('welcome-scene');
+            welcome.style.opacity = '0';
+            welcome.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                welcome.style.display = 'none';
+                document.getElementById('dash-view').style.display = 'block';
+            }, 800);
+        }, 1800);
+
+        // 2. Navigation Functions
+        function openApp(templateId) {
+            document.getElementById('dash-view').style.display = 'none';
+            document.getElementById('app-viewer').style.display = 'block';
+            
+            const rawHTML = document.getElementById(templateId).value;
+            const iframe = document.getElementById('app-frame');
+            
+            iframe.srcdoc = rawHTML;
+        }
+
+        function closeApp() {
+            document.getElementById('app-viewer').style.display = 'none';
+            document.getElementById('dash-view').style.display = 'block';
+            document.getElementById('app-frame').srcdoc = ''; 
+        }
+    </script>
+</body>
+</html>
